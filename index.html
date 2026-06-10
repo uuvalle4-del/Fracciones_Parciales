@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fracciones Parciales — Uvalle Velázquez Luis Karol</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#faf7f2;
+  --white:#1a1a2e;
+  --gray:#8888aa;
+  --dim:#ece6f0;
+  --accent:#b5a0f5;
+  --pink:#f5a0c8;
+  --mint:#a8e6cf;
+  --serif:'Sora',sans-serif;
+  --mono:'Plus Jakarta Sans',sans-serif;
+  --r:16px;
+  --r-sm:10px;
+  --r-lg:24px;
+}
+html{font-size:16px;}
+body{background:var(--bg);color:var(--white);font-family:var(--mono);min-height:100vh;overflow-x:hidden;}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:60svh;display:flex;flex-direction:column;justify-content:space-between;padding:24px 20px 28px;overflow:hidden;}
+.spinner-wrap{position:absolute;top:100px;right:20px;width:130px;height:130px;display:flex;align-items:center;justify-content:center;}
+.spinner-ring{position:absolute;inset:0;animation:spin 14s linear infinite;}
+.spinner-ring text{font-family:var(--mono);font-size:11px;fill:#8888aa;letter-spacing:3.4px;text-transform:uppercase;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.spinner-center{font-family:var(--serif);font-size:13px;font-weight:600;color:var(--accent);z-index:1;text-align:center;line-height:1.2;}
+.nav{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);background:var(--dim);border-radius:var(--r);padding:12px 18px;}
+.hero-body{flex:1;display:flex;align-items:center;padding-bottom:8px;}
+.headline{font-family:var(--serif);font-size:clamp(44px,10vw,100px);font-weight:800;line-height:0.93;letter-spacing:-0.04em;}
+.headline em{font-style:normal;font-weight:300;color:var(--accent);}
+.hero-bar{display:flex;align-items:center;gap:10px;background:var(--dim);border-radius:var(--r);padding:14px 16px;flex-wrap:wrap;}
+.play-btn{display:flex;align-items:center;gap:10px;background:var(--accent);color:#1a1a2e;border:none;border-radius:var(--r-sm);padding:12px 18px;font-family:var(--mono);font-size:11px;letter-spacing:0.06em;cursor:pointer;transition:opacity .18s;text-transform:uppercase;white-space:nowrap;}
+.play-btn:hover{opacity:.85;}
+.play-icon{width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;}
+.bar-sep{width:1px;height:40px;background:#d8d0f0;flex-shrink:0;}
+.bar-copy{font-size:10px;color:var(--gray);letter-spacing:0.03em;line-height:1.6;flex:1;min-width:120px;}
+.bar-right{display:flex;gap:8px;align-items:center;margin-left:auto;}
+.store-btn{display:flex;flex-direction:column;align-items:center;background:#f0ecf8;border:1px solid #d8d0f0;border-radius:var(--r-sm);color:var(--white);padding:9px 14px;font-family:var(--mono);font-size:8px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:border-color .15s;line-height:1.5;gap:1px;text-align:center;}
+.store-btn span{font-size:12px;font-weight:500;letter-spacing:0.02em;}
+.store-btn:hover{border-color:var(--accent);}
+.arr{font-size:16px;color:var(--gray);}
+
+/* ── CALC LAYOUT ── */
+.calc{display:grid;grid-template-columns:1fr 1fr;}
+.calc-left{border-right:1px solid var(--dim);padding:48px 40px;display:flex;flex-direction:column;gap:20px;}
+.calc-right{padding:48px 40px;display:flex;flex-direction:column;}
+
+.slabel{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0;text-align:center;}
+.slabel::before,.slabel::after{content:'';flex:1;height:1px;background:#d8d0f0;}
+
+/* campo fracción */
+.frac-wrap{background:#f0ecf8;border:1px solid var(--dim);border-radius:var(--r-sm);overflow:hidden;transition:border-color .2s,box-shadow .2s;}
+.frac-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(181,160,245,.12);}
+.frac-sym-row{display:flex;align-items:stretch;}
+.frac-sym{padding:0 16px;font-family:var(--serif);font-size:32px;font-weight:300;color:var(--accent);display:flex;align-items:center;border-right:1px solid var(--dim);flex-shrink:0;}
+.frac-fields{flex:1;display:flex;flex-direction:column;}
+.frac-top{padding:12px 16px 8px;font-family:var(--mono);font-size:15px;color:var(--white);background:transparent;border:none;outline:none;width:100%;}
+.frac-line{height:1px;background:rgba(181,160,245,.3);margin:0 16px;}
+.frac-bot{padding:8px 16px 12px;font-family:var(--mono);font-size:15px;color:var(--accent);background:transparent;border:none;outline:none;width:100%;}
+.frac-top::placeholder,.frac-bot::placeholder{color:#c8c0e0;font-size:13px;}
+.frac-dx{padding:0 14px;font-family:var(--serif);font-size:18px;color:rgba(181,160,245,.4);border-left:1px solid var(--dim);display:flex;align-items:center;flex-shrink:0;}
+
+/* hint */
+.hint-box{background:#f5f0ff;border:1px solid rgba(181,160,245,.3);border-left:3px solid var(--accent);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:12px 16px;font-size:11px;color:var(--gray);line-height:1.9;}
+.hint-box strong{display:block;color:var(--accent);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+
+/* tipo botones */
+.tipo-row{display:flex;gap:8px;}
+.tipo-btn{flex:1;padding:10px;border:1px solid var(--dim);border-radius:var(--r-sm);background:transparent;color:var(--gray);font-family:var(--mono);font-size:12px;cursor:pointer;transition:all .2s;}
+.tipo-btn.activo{border-color:var(--accent);background:rgba(181,160,245,.1);color:var(--accent);}
+
+/* limites */
+.limites{display:none;gap:12px;}
+.limites.visible{display:flex;}
+.lim-grupo{flex:1;display:flex;flex-direction:column;gap:6px;}
+.lim-etiq{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);}
+.lim-campo{padding:10px 14px;background:#f0ecf8;border:1px solid var(--dim);border-radius:var(--r-sm);color:var(--white);font-family:var(--mono);font-size:15px;outline:none;transition:border-color .2s;}
+.lim-campo:focus{border-color:var(--accent);}
+
+/* botones acción */
+.btns{display:flex;gap:8px;}
+.btn-calc{flex:1;background:var(--accent);color:#1a1a2e;border:none;border-radius:var(--r-sm);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;padding:14px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:opacity .15s;}
+.btn-calc:hover{opacity:.85;}
+.btn-limpiar{padding:14px 20px;border:1px solid var(--dim);border-radius:var(--r-sm);background:transparent;color:var(--gray);font-family:var(--mono);font-size:12px;cursor:pointer;transition:all .15s;letter-spacing:0.06em;text-transform:uppercase;}
+.btn-limpiar:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ejemplos */
+.ej-seccion{margin-top:4px;}
+.ej-cat{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);margin:10px 0 6px;}
+.ej-lista{display:flex;flex-wrap:wrap;gap:6px;}
+.ej{font-family:var(--mono);font-size:11px;padding:5px 12px;border:1px solid var(--dim);border-radius:var(--r-sm);color:var(--gray);background:transparent;cursor:pointer;transition:all .12s;}
+.ej:hover{border-color:var(--accent);color:var(--accent);background:rgba(181,160,245,.06);}
+
+/* ── OUTPUT ── */
+.out-body{flex:1;overflow-y:auto;}
+.idle-state{display:inline-flex;align-items:center;gap:10px;border:1.5px dashed var(--dim);border-radius:var(--r-sm);padding:12px 18px;}
+.idle-hint{font-size:11px;color:var(--gray);letter-spacing:0.03em;}
+
+/* pasos — timeline vertical */
+.pasos-titulo{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:28px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.pasos-titulo::before,.pasos-titulo::after{content:'';flex:1;height:1px;background:#d8d0f0;}
+
+.paso{
+  display:grid;grid-template-columns:48px minmax(0,1fr);
+  gap:0;margin-bottom:0;
+  opacity:0;animation:fadeup .35s cubic-bezier(.16,1,.3,1) forwards;
+  position:relative;
+}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* línea vertical continua */
+.paso::before{
+  content:'';position:absolute;
+  left:23px;top:36px;bottom:-4px;
+  width:1px;background:#d8d0f0;
+  z-index:0;
+}
+.paso:last-child::before{display:none;}
+
+/* columna izquierda: número en círculo */
+.paso-num-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:8px;position:relative;z-index:1;
+}
+.paso-num{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  background:#ece6f0;color:var(--gray);
+  border:1px solid #d8d0f0;
+  flex-shrink:0;
+}
+.paso.p-piv .paso-num,.paso.p-coef .paso-num{background:var(--accent);color:#fff;border-color:var(--accent);}
+.paso.p-fact .paso-num{background:#f5c8a0;color:#8a5020;border-color:#f0b880;}
+.paso.p-div .paso-num{background:#a0c8f5;color:#204880;border-color:#80b0f0;}
+.paso.p-swap .paso-num{background:#ece6f0;color:var(--gray);border-color:#d8d0f0;}
+.paso.p-init .paso-num{background:rgba(181,160,245,.3);color:var(--accent);border-color:var(--accent);}
+
+/* columna derecha: contenido */
+.paso-contenido{
+  padding:6px 0 20px 16px;
+  min-height:0;
+  overflow:visible;
+}
+.paso-cabecera{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+.paso-titulo{font-size:12px;font-weight:600;color:var(--white);letter-spacing:0.01em;}
+.paso.p-fact .paso-titulo{color:#a06030;}
+.paso.p-div .paso-titulo{color:#3060a0;}
+.paso.p-elim .paso-titulo{color:var(--gray);}
+.paso-op{
+  font-size:10px;color:var(--accent);
+  background:rgba(181,160,245,.12);
+  border-radius:999px;padding:2px 10px;
+  letter-spacing:0.04em;white-space:nowrap;
+}
+.paso.p-fact .paso-op{color:#a06030;background:rgba(245,200,160,.2);}
+.paso.p-div .paso-op{color:#3060a0;background:rgba(160,200,245,.2);}
+.paso.p-swap .paso-op{color:var(--gray);background:rgba(136,136,170,.1);}
+.paso.p-elim .paso-op{color:var(--gray);background:rgba(136,136,170,.1);}
+.paso-cuerpo{font-size:12px;color:var(--white);line-height:1.9;background:#f5f1fa;border-radius:var(--r-sm);padding:10px 14px;}
+.paso-cuerpo .fm{color:var(--accent);}
+.paso-cuerpo .sub{color:var(--gray);font-size:11px;}
+
+/* matriz */
+.mat-wrap{padding:10px 14px 14px;overflow-x:auto;}
+.mat-outer{display:flex;align-items:center;gap:2px;}
+.mat-bracket{font-family:var(--serif);font-size:clamp(38px,5.5vw,54px);color:rgba(181,160,245,.2);line-height:1;padding:0 1px;flex-shrink:0;}
+table.mat{border-collapse:collapse;font-size:12px;}
+table.mat td{padding:3px 9px;text-align:right;color:var(--white);min-width:42px;white-space:nowrap;}
+table.mat th{padding:2px 9px;text-align:center;font-size:10px;color:var(--gray);letter-spacing:0.1em;font-weight:400;}
+table.mat td.sep{color:rgba(181,160,245,.4);font-size:14px;text-align:center;min-width:10px;padding:3px 5px;}
+table.mat td.rhs{color:var(--accent);padding-left:10px;}
+table.mat td.piv{color:#1a1a2e;font-weight:bold;background:rgba(181,160,245,.4);border-radius:4px;}
+
+/* coefs */
+.coefs-fila{display:flex;flex-wrap:wrap;gap:20px;padding:12px 16px 14px;}
+.coef-item{display:flex;flex-direction:column;gap:3px;}
+.coef-var{font-family:var(--serif);font-size:13px;font-weight:300;color:var(--gray);}
+.coef-val{font-size:22px;font-weight:600;color:var(--accent);}
+
+/* resultado */
+.res-box{
+  margin-top:20px;
+  opacity:0;animation:fadeup .4s ease both;
+  display:flex;flex-direction:column;gap:0;
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  border:1px solid rgba(181,160,245,.25);
+}
+.res-encabezado{
+  background:var(--accent);
+  padding:14px 24px;
+  display:flex;align-items:center;gap:12px;
+}
+.res-simbolo{
+  font-family:var(--serif);font-size:28px;font-weight:300;
+  color:rgba(255,255,255,.7);flex-shrink:0;
+}
+.res-etiq{
+  font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);font-weight:600;
+}
+.res-cuerpo{
+  background:#f5f1fa;
+  padding:20px 24px;
+}
+.res-val{
+  font-family:var(--mono);
+  font-size:clamp(13px,2vw,17px);
+  color:var(--white);font-weight:500;
+  line-height:2;word-break:break-all;
+}
+.res-def{
+  margin-top:16px;padding-top:16px;
+  border-top:1px solid rgba(181,160,245,.2);
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+}
+.res-def-etiq{
+  font-size:9px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--gray);white-space:nowrap;
+}
+.res-def-val{
+  font-size:26px;font-weight:800;color:var(--accent);
+  font-family:var(--serif);
+}
+
+/* error */
+.err-box{border:1px solid var(--pink);border-radius:var(--r-sm);padding:18px 20px;background:rgba(245,160,200,.08);}
+.err-titulo{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#d0508a;margin-bottom:6px;}
+.err-cuerpo{font-size:12px;color:var(--gray);line-height:1.8;}
+.err-cuerpo code{color:var(--white);}
+
+/* historial */
+.hist-section{
+  margin:20px 16px 16px;
+  background:var(--bg);
+}
+.hist-header{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:16px;
+}
+.hist-header::before,.hist-header::after{content:'';flex:1;height:1px;background:var(--dim);}
+.hist-titulo{
+  font-size:9px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--accent);white-space:nowrap;
+}
+.hist-fila{
+  display:flex;align-items:flex-start;gap:0;
+  padding:0;margin-bottom:12px;
+  opacity:0;animation:fadeup .3s ease both;
+  position:relative;
+}
+.hn{
+  font-size:10px;font-weight:700;color:#fff;
+  background:var(--accent);
+  border-radius:999px;
+  min-width:22px;height:22px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:1px;margin-right:12px;
+  font-family:var(--mono);
+}
+.hf-wrap{flex:1;display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px dashed var(--dim);}
+.hist-fila:last-child .hf-wrap{border-bottom:none;}
+.hf{font-size:12px;color:var(--white);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hd{font-size:11px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hist-empty{font-size:11px;color:var(--gray);padding:8px 0;font-style:italic;}
+
+footer{margin:0 16px 20px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--gray);flex-wrap:wrap;gap:8px;}
+footer strong{color:var(--white);}
+/* quitar flechas de scroll webkit */
+.out-body::-webkit-scrollbar-button{display:none;}
+.mat-wrap::-webkit-scrollbar-button{display:none;}
+.out-body::-webkit-scrollbar{width:3px;}
+.out-body::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px;}
+
+
+@media(max-width:700px){
+  .hero{padding:16px 14px 20px;}
+  .spinner-wrap{width:100px;height:100px;top:80px;right:14px;}
+  .headline{font-size:clamp(38px,12vw,64px);}
+  .hero-bar{flex-direction:column;align-items:stretch;gap:10px;padding:14px;}
+  .play-btn{justify-content:center;}
+  .bar-sep{display:none;}
+  .bar-right{margin-left:0;justify-content:center;}
+  .calc{grid-template-columns:1fr;}
+  .calc-left{border-right:none;border-bottom:1px solid var(--dim);padding:32px 16px;}
+  .calc-right{padding:32px 16px;}
+  .hist-section{margin:12px 12px;}
+  footer{margin:0 12px 16px;}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <nav class="nav">
+    <span></span>
+    <span style="width:100%;text-align:center;">Uvalle Velázquez Luis Karol</span>
+  </nav>
+  <div class="spinner-wrap">
+    <svg class="spinner-ring" viewBox="0 0 160 160">
+      <defs><path id="anillo" d="M 80,80 m -60,0 a 60,60 0 1,1 120,0 a 60,60 0 1,1 -120,0"/></defs>
+      <text><textPath href="#anillo">FRACCIONES · PARCIALES · GAUSS · JORDAN · </textPath></text>
+    </svg>
+    <div class="spinner-center">∫</div>
+  </div>
+  <div class="hero-body">
+    <h1 class="headline">Fracciones<br><em>Parciales</em></h1>
+  </div>
+  <div class="hero-bar">
+    <button class="play-btn" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">
+      <span class="play-icon">▶</span>Comenzar ahora
+    </button>
+    <div class="bar-sep"></div>
+    <div class="bar-copy">Descomposición completa con Gauss-Jordan. Factores lineales, repetidos, cuadráticos y división previa.</div>
+    <div class="bar-right">
+      <button class="store-btn">Todos<br><span>los casos</span></button>
+      <span class="arr">→</span>
+      <button class="store-btn">Paso<br><span>a Paso</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <div class="calc-left">
+    <div class="slabel">Entrada</div>
+
+    <div class="frac-wrap">
+      <div class="frac-sym-row">
+        <span class="frac-sym">∫</span>
+        <div class="frac-fields">
+          <input class="frac-top" type="text" id="num" placeholder="Numerador: 6x+5  ó  4x²+5x+10" autocomplete="off" spellcheck="false">
+          <div class="frac-line"></div>
+          <input class="frac-bot" type="text" id="den" placeholder="Denominador: x²+5x+4  ó  x, x+5, x+6" autocomplete="off" spellcheck="false">
+        </div>
+        <span class="frac-dx">dx</span>
+      </div>
+    </div>
+
+
+
+    <div class="btns">
+      <button class="btn-calc" onclick="gestor.procesar()">
+        <span>Calcular</span><span>→</span>
+      </button>
+      <button class="btn-limpiar" onclick="gestor.vaciar()">Limpiar</button>
+    </div>
+
+  </div>
+
+  <div class="calc-right">
+    <div class="slabel">Procedimiento</div>
+    <div class="out-body" id="salida">
+      <div class="idle-state">
+        <div class="idle-hint">Ingresa numerador y denominador para ver el procedimiento</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hist-section">
+  <div class="hist-header"><span class="hist-titulo">Historial</span></div>
+  <div id="historial"><div class="hist-empty">Sin cálculos aún.</div></div>
+</div>
+
+<footer>
+  <span>∫ Fracciones Parciales · Gauss-Jordan · mathjs 12.4</span>
+  <strong>Uvalle Velázquez Luis Karol</strong>
+</footer>
+
+<script>
+'use strict';
+
+// ══════ FRACCIÓN EXACTA ══════
+class Frac {
+  constructor(n, d) {
+    if (d === undefined) d = 1n;
+    n = Frac._conv(n); d = Frac._conv(d);
+    if (d === 0n) throw new Error('División por cero');
+    const g = Frac._mcd(n < 0n ? -n : n, d < 0n ? -d : d);
+    const signo = d < 0n ? -1n : 1n;
+    this.n = signo * n / g;
+    this.d = (d < 0n ? -d : d) / g;
+  }
+  static _mcd(a, b) { while (b) { const t = b; b = a % b; a = t; } return a || 1n; }
+  static _conv(v) {
+    if (typeof v === 'bigint') return v;
+    if (typeof v === 'number') { if (!isFinite(v)) throw new Error('Valor no finito'); return Frac._conv(v.toString()); }
+    if (typeof v === 'string') {
+      v = v.trim();
+      if (v.includes('/')) throw new Error('usar Frac.crear()');
+      if (v.includes('.')) {
+        const neg = v.startsWith('-'), abs = neg ? v.slice(1) : v;
+        const [ip, dp = ''] = abs.split('.');
+        const sc = BigInt('1' + '0'.repeat(dp.length));
+        const nm = BigInt(ip || '0') * sc + BigInt(dp || '0');
+        return neg ? -nm : nm;
+      }
+      return BigInt(Math.round(parseFloat(v)));
+    }
+    throw new Error('Tipo no soportado');
+  }
+  static crear(s) {
+    s = String(s).trim();
+    if (s === '' || s === '-') throw new Error('Valor vacío');
+    if (s.includes('/')) { const i = s.lastIndexOf('/'); return Frac.crear(s.slice(0, i)).div(Frac.crear(s.slice(i + 1))); }
+    if (s.includes('.')) {
+      const neg = s.startsWith('-'), abs = neg ? s.slice(1) : s;
+      const [ip, dp = ''] = abs.split('.');
+      const sc = BigInt('1' + '0'.repeat(dp.length));
+      const g = Frac._mcd(BigInt(ip || '0') * sc + BigInt(dp || '0'), sc);
+      const nn = (BigInt(ip || '0') * sc + BigInt(dp || '0')) / g;
+      return new Frac(neg ? -nn : nn, sc / g);
+    }
+    return new Frac(BigInt(Math.round(parseFloat(s))), 1n);
+  }
+  suma(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+  resta(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mult(o) { return new Frac(this.n * o.n, this.d * o.d); }
+  div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+  negativo() { return new Frac(-this.n, this.d); }
+  esZero() { return this.n === 0n; }
+  esUno() { return this.n === this.d; }
+  valor() { return Number(this.n) / Number(this.d); }
+  texto() { if (this.n === 0n) return '0'; if (this.d === 1n) return this.n.toString(); return this.n + '/' + this.d; }
+  textoSigno() { return (this.n >= 0n ? '+' : '') + this.texto(); }
+}
+
+// ══════ NORMALIZAR ENTRADA ══════
+function limpiarExpresion(s) {
+  let r = s.trim();
+  const superScript = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
+  r = r.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + m.split('').map(ch => superScript[ch]).join(''));
+  r = r.replace(/\bsen\s*\(/gi, 'sin(');
+  r = r.replace(/\btg\s*\(/gi, 'tan(');
+  r = r.replace(/\bln\s*\(/g, 'log(');
+  r = r.replace(/\be\^\(([^)]+)\)/g, (_, e) => 'exp(' + e + ')');
+  r = r.replace(/\be\^(-?[\d.]*x)/g, (_, e) => 'exp(' + e + ')');
+  r = r.replace(/\be\^x/g, 'exp(x)');
+  r = r.replace(/\s+/g, '');
+  r = r.replace(/(\d)(x)/gi, '$1*$2');
+  r = r.replace(/(\d)\(/g, '$1*(');
+  return r;
+}
+
+// ══════ OPERACIONES CON POLINOMIOS ══════
+function evaluarPoli(p, x) { let v = 0; for (const c of p) v = v * x + c; return v; }
+
+function multiplicarPoli(a, b) {
+  const r = new Array(a.length + b.length - 1).fill(0);
+  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) r[i + j] += a[i] * b[j];
+  return r;
+}
+
+function sumarPoli(a, b) {
+  const la = a.length, lb = b.length, lr = Math.max(la, lb);
+  const r = new Array(lr).fill(0);
+  for (let i = 0; i < la; i++) r[lr - la + i] += a[i];
+  for (let i = 0; i < lb; i++) r[lr - lb + i] += b[i];
+  return r;
+}
+
+function dividirPoli(num, den) {
+  let rem = [...num]; const cociente = [];
+  while (rem.length >= den.length) {
+    const c = rem[0] / den[0]; cociente.push(c);
+    for (let i = 0; i < den.length; i++) rem[i] -= c * den[i];
+    rem.shift();
+  }
+  while (rem.length > 1 && Math.abs(rem[0]) < 1e-9) rem.shift();
+  return { cociente, residuo: rem };
+}
+
+function extraerCoefs(expr, gradoMax) {
+  if (gradoMax === undefined) gradoMax = 6;
+  const lista = [];
+  for (let k = gradoMax; k >= 0; k--) {
+    try {
+      let nodo = math.parse(expr);
+      for (let d = 0; d < k; d++) nodo = math.derivative(nodo, 'x');
+      let fact = 1; for (let f = 1; f <= k; f++) fact *= f;
+      const val = math.evaluate(nodo.toString(), { x: 0 });
+      lista.push(Math.round(val / fact * 1e7) / 1e7);
+    } catch (e) { lista.push(0); }
+  }
+  while (lista.length > 1 && Math.abs(lista[0]) < 1e-9) lista.shift();
+  return lista;
+}
+
+function divisoresEntero(n) {
+  n = Math.abs(Math.round(n)) || 1;
+  const d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(i);
+  return d;
+}
+
+function factorizarPolinomio(coefs) {
+  let poli = [...coefs];
+  const lider = poli[0];
+  poli = poli.map(c => c / lider);
+  const factores = [];
+
+  function raizRacional(p) {
+    const cte = Math.abs(Math.round(p[p.length - 1] * 1e6) / 1e6) || 1;
+    const ldr = Math.abs(Math.round(p[0] * 1e6) / 1e6) || 1;
+    const candidatos = new Set();
+    for (const q of divisoresEntero(Math.round(ldr)))
+      for (const r of divisoresEntero(Math.round(cte))) { candidatos.add(r / q); candidatos.add(-r / q); }
+    for (const r of [...candidatos].sort((a, b) => Math.abs(a) - Math.abs(b)))
+      if (Math.abs(evaluarPoli(p, r)) < 1e-5) return r;
+    return null;
+  }
+
+  function divSintetica(p, r) {
+    const q = []; let rem = 0;
+    for (const c of p) { rem = rem * r + c; q.push(rem); }
+    q.pop(); return q;
+  }
+
+  let restante = [...poli];
+  while (restante.length > 3) {
+    const r = raizRacional(restante);
+    if (r === null) break;
+    const rr = Math.round(r * 1e6) / 1e6;
+    let mult = 0, tmp = [...restante];
+    while (Math.abs(evaluarPoli(tmp, rr)) < 1e-5 && tmp.length > 1) {
+      tmp = divSintetica(tmp, rr); mult++;
+      tmp = tmp.map(c => Math.round(c * 1e9) / 1e9);
+    }
+    const b = -rr, bs = Math.round(b * 1e6) / 1e6;
+    const etiq = bs === 0 ? 'x' : bs > 0 ? `x+${bs}` : `x${bs}`;
+    factores.push({ tipo: 'lineal', a: 1, b: bs, pot: mult, etiq });
+    for (let m = 0; m < mult; m++) restante = divSintetica(restante, rr);
+    restante = restante.map(c => Math.round(c * 1e9) / 1e9);
+    while (restante.length > 1 && Math.abs(restante[0]) < 1e-9) restante.shift();
+  }
+
+  if (restante.length === 3) {
+    const [A, B, C] = restante;
+    const disc = B * B - 4 * A * C;
+    if (disc >= 0) {
+      [(-B + Math.sqrt(disc)) / (2 * A), (-B - Math.sqrt(disc)) / (2 * A)].forEach(r => {
+        const rr = Math.round(r * 1e6) / 1e6, b = -rr, bs = Math.round(b * 1e6) / 1e6;
+        const etiq = bs === 0 ? 'x' : bs > 0 ? `x+${bs}` : `x${bs}`;
+        factores.push({ tipo: 'lineal', a: 1, b: bs, pot: 1, etiq });
+      });
+    } else {
+      const An = Math.round(A * 1e6) / 1e6, Bn = Math.round(B * 1e6) / 1e6, Cn = Math.round(C * 1e6) / 1e6;
+      let etiq = An === 1 ? 'x^2' : `${An}x^2`;
+      if (Bn > 0) etiq += `+${Bn}x`; else if (Bn < 0) etiq += `${Bn}x`;
+      if (Cn > 0) etiq += `+${Cn}`; else if (Cn < 0) etiq += `${Cn}`;
+      factores.push({ tipo: 'cuad', A: An, B: Bn, C: Cn, pot: 1, etiq });
+    }
+  } else if (restante.length === 2) {
+    const r = -restante[1] / restante[0], rr = Math.round(r * 1e6) / 1e6;
+    const b = -rr, bs = Math.round(b * 1e6) / 1e6;
+    const etiq = bs === 0 ? 'x' : bs > 0 ? `x+${bs}` : `x${bs}`;
+    factores.push({ tipo: 'lineal', a: 1, b: bs, pot: 1, etiq });
+  }
+  return { factores, lider };
+}
+
+function parsearDenominador(denRaw) {
+  const s = denRaw.trim();
+  if (s.includes(',')) return s.split(',').map(p => parsearFactor(p.trim())).filter(Boolean);
+  const expr = limpiarExpresion(s);
+  const coefs = extraerCoefs(expr);
+  const grado = coefs.length - 1;
+  if (grado === 1) return [parsearFactor(s)];
+  const { factores } = factorizarPolinomio(coefs);
+  if (!factores.length) throw new Error(`No se pudo factorizar "${s}". Escribe los factores separados por coma.`);
+  return factores;
+}
+
+function parsearFactor(s) {
+  s = s.trim();
+  const mPot = s.match(/^\((.+)\)\^(\d+)$/) || s.match(/^(.+)\^(\d+)$/);
+  let base = s, pot = 1;
+  if (mPot) { base = mPot[1].trim(); pot = parseInt(mPot[2]); }
+  const bn = limpiarExpresion(base);
+  if (bn.includes('x^2') || bn.includes('x*x')) {
+    const coefs = extraerCoefs(bn, 2);
+    if (coefs.length !== 3) throw new Error(`Factor cuadrático inválido: "${s}"`);
+    const [A, B, C] = coefs;
+    if (B * B - 4 * A * C >= 0) throw new Error(`El factor "${base}" tiene raíces reales. Factorízalo primero.`);
+    let etiq = A === 1 ? 'x^2' : `${A}x^2`;
+    if (B > 0) etiq += `+${B}x`; else if (B < 0) etiq += `${B}x`;
+    if (C > 0) etiq += `+${C}`; else if (C < 0) etiq += `${C}`;
+    return { tipo: 'cuad', A, B, C, pot, etiq };
+  }
+  const m = bn.match(/^([+-]?\d*\.?\d*)\*?x([+-]\d*\.?\d*)?$/i);
+  if (!m) throw new Error(`Factor no reconocido: "${s}". Usa: x, x+5, x^2+1, (x+1)^2`);
+  let a = m[1];
+  if (a === '' || a === '+') a = 1; else if (a === '-') a = -1; else a = parseFloat(a);
+  const b = m[2] ? parseFloat(m[2]) : 0;
+  let etiq;
+  if (a === 1) etiq = b === 0 ? 'x' : b > 0 ? `x+${b}` : `x${b}`;
+  else if (a === -1) etiq = b === 0 ? '-x' : b > 0 ? `-x+${b}` : `-x${b}`;
+  else etiq = b === 0 ? `${a}x` : b > 0 ? `${a}x+${b}` : `${a}x${b}`;
+  return { tipo: 'lineal', a, b, pot, etiq };
+}
+
+function armarTerminos(factores) {
+  const terminos = [], abecedario = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let idx = 0;
+  factores.forEach(f => {
+    for (let p = 1; p <= f.pot; p++) {
+      const etiq = abecedario[idx++];
+      if (f.tipo === 'lineal') {
+        const fStr = p > 1 ? `(${f.etiq})^${p}` : f.etiq;
+        terminos.push({ etiquetas: [etiq], factorStr: fStr, factorBase: f, potencia: p, esCuad: false, numStr: etiq });
+      } else {
+        const etiq2 = abecedario[idx++];
+        const fStr = p > 1 ? `(${f.etiq})^${p}` : f.etiq;
+        terminos.push({ etiquetas: [etiq, etiq2], factorStr: fStr, factorBase: f, potencia: p, esCuad: true, numStr: `${etiq}x+${etiq2}` });
+      }
+    }
+  });
+  return terminos;
+}
+
+function productoFactores(factores) {
+  let poli = [1];
+  factores.forEach(f => {
+    let fp;
+    if (f.tipo === 'lineal') { let fP = [f.a, f.b]; fp = [1]; for (let p = 0; p < f.pot; p++) fp = multiplicarPoli(fp, fP); }
+    else { let fP = [f.A, f.B, f.C]; fp = [1]; for (let p = 0; p < f.pot; p++) fp = multiplicarPoli(fp, fP); }
+    poli = multiplicarPoli(poli, fp);
+  });
+  return poli;
+}
+
+function productoSin(factores, idxT, terminos) {
+  const t = terminos[idxT], f = t.factorBase;
+  const total = productoFactores(factores);
+  let divisor;
+  if (f.tipo === 'lineal') { let fp = [f.a, f.b]; divisor = [1]; for (let p = 0; p < t.potencia; p++) divisor = multiplicarPoli(divisor, fp); }
+  else { let fp = [f.A, f.B, f.C]; divisor = [1]; for (let p = 0; p < t.potencia; p++) divisor = multiplicarPoli(divisor, fp); }
+  const { cociente, residuo } = dividirPoli(total, divisor);
+  if (residuo.some(v => Math.abs(v) > 1e-6)) throw new Error('Error al dividir el producto total.');
+  return cociente.map(v => Math.round(v * 1e9) / 1e9);
+}
+
+function poliATexto(poli) {
+  const terminos = []; const g = poli.length - 1;
+  for (let k = g; k >= 0; k--) {
+    const c = poli[g - k]; if (Math.abs(c) < 1e-9) continue;
+    const cf = new Frac(c).texto();
+    if (k === 0) terminos.push(cf);
+    else if (k === 1) terminos.push(cf === '1' ? 'x' : cf === '-1' ? '-x' : `${cf}x`);
+    else terminos.push(cf === '1' ? `x^${k}` : cf === '-1' ? `-x^${k}` : `${cf}x^${k}`);
+  }
+  return terminos.join(' + ').replace(/\+ -/g, '- ') || '0';
+}
+
+function renderizarMatriz(m, N, encabezados, filaP, colP) {
+  let h = '<div class="mat-wrap"><div class="mat-outer"><span class="mat-bracket">[</span><table class="mat">';
+  if (encabezados) {
+    h += '<thead><tr><th></th>';
+    encabezados.forEach(e => h += `<th>${e}</th>`);
+    h += '<th style="padding-left:10px">b</th></tr></thead>';
+  }
+  h += '<tbody>';
+  for (let i = 0; i < N; i++) {
+    h += `<tr><td style="color:var(--gray);font-size:10px;">E${i + 1}</td>`;
+    for (let j = 0; j < N; j++) {
+      const esPivote = i === filaP && j === colP;
+      h += `<td class="${esPivote ? 'piv' : ''}">${m[i][j].texto()}</td>`;
+    }
+    h += `<td class="sep">|</td><td class="rhs">${m[i][N].texto()}</td></tr>`;
+  }
+  h += '</tbody></table><span class="mat-bracket">]</span></div></div>';
+  return h;
+}
+
+function integrarLineal(coef, factor, potencia) {
+  if (coef.esZero()) return null;
+  const a = Frac.crear(factor.a.toString());
+  if (potencia === 1) {
+    const k = coef.div(a), ks = k.texto();
+    const pre = ks === '1' ? '' : ks === '-1' ? '-' : `(${ks})·`;
+    return `${pre}ln|${factor.etiq}|`;
+  } else {
+    const exp1 = 1 - potencia, denom = factor.a * exp1;
+    const k = coef.div(Frac.crear(denom.toString())), ks = k.texto();
+    const pre = ks === '1' ? '' : ks === '-1' ? '-' : `(${ks})·`;
+    return `${pre}(${factor.etiq})^${exp1}`;
+  }
+}
+
+function integrarCuadratico(coefA, coefB, factor) {
+  if (coefA.esZero() && coefB.esZero()) return null;
+  const { A: fA, B: fB, C: fC } = factor;
+  const p = fB / fA, q = fC / fA;
+  const disc = q - p * p / 4, sqrtDisc = Math.sqrt(Math.abs(disc));
+  const cA = coefA.valor() / fA, cB = coefB.valor() / fA;
+  const arcCoef = cB - cA * p / 2;
+  let resultado = '';
+  if (Math.abs(cA) > 1e-9) {
+    const mitad = new Frac(Math.round(cA / 2 * 1e6), 1000000n).texto();
+    resultado += `(${mitad})·ln|${factor.etiq}|`;
+  }
+  if (Math.abs(arcCoef) > 1e-9 && sqrtDisc > 1e-9) {
+    const arcC = Math.round(arcCoef / sqrtDisc * 1e6) / 1e6;
+    const pMitad = Math.round(p / 2 * 1e6) / 1e6;
+    const sep = pMitad > 0 ? `+${pMitad}` : pMitad < 0 ? `${pMitad}` : '';
+    resultado += (resultado ? ' + ' : '') + `(${arcC})·arctan((x${sep})/${Math.round(sqrtDisc * 1e6) / 1e6})`;
+  }
+  return resultado || null;
+}
+
+function evaluarAntiderivada(terminos, solucion, xv) {
+  let suma = 0; let vi = 0;
+  terminos.forEach(t => {
+    if (!t.esCuad) {
+      const coef = solucion[vi++].valor();
+      const arg = t.factorBase.a * xv + t.factorBase.b;
+      if (Math.abs(arg) < 1e-10) throw new Error(`Factor ${t.factorBase.etiq}=0 en x=${xv}`);
+      if (t.potencia === 1) suma += coef / t.factorBase.a * Math.log(Math.abs(arg));
+      else { const e = 1 - t.potencia; suma += coef / (t.factorBase.a * e) * Math.pow(arg, e); }
+    } else {
+      const cA = solucion[vi++].valor(), cB = solucion[vi++].valor();
+      const { A: fA, B: fB, C: fC } = t.factorBase;
+      const p = fB / fA, q = fC / fA, disc = q - p * p / 4, sqrtD = Math.sqrt(Math.abs(disc));
+      const argQ = fA * xv * xv + fB * xv + fC;
+      if (Math.abs(argQ) < 1e-10) throw new Error(`Factor cuadrático=0 en x=${xv}`);
+      if (Math.abs(cA / fA) > 1e-9) suma += cA / fA / 2 * Math.log(Math.abs(argQ));
+      if (Math.abs((cB / fA - cA / fA * p / 2) / sqrtD) > 1e-9 && sqrtD > 1e-9)
+        suma += (cB / fA - cA / fA * p / 2) / sqrtD * Math.atan((xv + p / 2) / sqrtD);
+    }
+  });
+  return suma;
+}
+
+// ══════ GESTOR PRINCIPAL ══════
+class GestorFracciones {
+  constructor() {
+    this.modalidad = 'indef';
+    this.bitacora = [];
+    this.panelSalida = document.getElementById('salida');
+    this.pasoActual = 0;
+    this.retardo = 0;
+    this.htmlAcum = '';
+    document.getElementById('num').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('den').focus(); });
+    document.getElementById('den').addEventListener('keydown', e => { if (e.key === 'Enter') this.procesar(); });
+  }
+
+  cambiarModo(modo) {
+    this.modalidad = modo;
+    document.getElementById('btn-indef').classList.toggle('activo', modo === 'indef');
+    document.getElementById('btn-def').classList.toggle('activo', modo === 'def');
+    document.getElementById('limites').classList.toggle('visible', modo === 'def');
+  }
+
+  cargar(num, den) {
+    document.getElementById('num').value = num;
+    document.getElementById('den').value = den;
+    document.getElementById('calc').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  vaciar() {
+    document.getElementById('num').value = '';
+    document.getElementById('den').value = '';
+    this.panelSalida.innerHTML = '<div class="idle-state"><div class="idle-hint">Ingresa numerador y denominador para ver el procedimiento</div></div>';
+  }
+
+  agregarPaso(titulo, operacion, clase, cuerpo, opciones) {
+    this.pasoActual++;
+    let bloque = `<div class="paso ${clase}" style="animation-delay:${this.retardo.toFixed(2)}s">`;
+    bloque += `<div class="paso-num-wrap"><div class="paso-num">${this.pasoActual}</div></div>`;
+    bloque += `<div class="paso-contenido">`;
+    bloque += `<div class="paso-cabecera"><div class="paso-titulo">${titulo}</div>${operacion ? `<div class="paso-op">${operacion}</div>` : ''}</div>`;
+    if (cuerpo) bloque += `<div class="paso-cuerpo">${cuerpo}</div>`;
+    if (opciones?.mat) bloque += renderizarMatriz(opciones.mat, opciones.N, opciones.encabezados || null, opciones.filaP ?? -1, opciones.colP ?? -1);
+    bloque += `</div></div>`;
+    this.htmlAcum += bloque;
+    this.retardo += 0.07;
+  }
+
+  refrescarHistorial() {
+    const contenedor = document.getElementById('historial');
+    if (!this.bitacora.length) { contenedor.innerHTML = '<div class="hist-empty">Sin cálculos aún.</div>'; return; }
+    contenedor.innerHTML = this.bitacora.slice(0, 8).map((entrada, i) =>
+      `<div class="hist-fila" style="animation-delay:${i * 0.04}s">
+        <span class="hn">${String(i + 1).padStart(2, '0')}</span>
+        <span class="hf">∫(${entrada.fraccion})dx</span>
+        <span class="hd">${entrada.resultado}</span>
+      </div>`
+    ).join('');
+  }
+
+  procesar() {
+    const numRaw = document.getElementById('num').value.trim();
+    const denRaw = document.getElementById('den').value.trim();
+    this.pasoActual = 0; this.retardo = 0; this.htmlAcum = '';
+
+    if (!numRaw || !denRaw) {
+      this.panelSalida.innerHTML = '<div class="err-box"><div class="err-titulo">Campos vacíos</div><div class="err-cuerpo">Escribe el numerador y el denominador.</div></div>';
+      return;
+    }
+
+    try {
+      const numExpr = limpiarExpresion(numRaw);
+      const factores = parsearDenominador(denRaw);
+      if (!factores.length) throw new Error('No se encontraron factores.');
+
+      const denFactStr = factores.map(f => f.pot > 1 ? `(${f.etiq})^${f.pot}` : f.etiq).join('·');
+      const denPoliCoefs = productoFactores(factores);
+      const denGrado = denPoliCoefs.length - 1;
+      const numCoefsRaw = extraerCoefs(numExpr, denGrado + 1);
+      const numGrado = numCoefsRaw.length - 1;
+
+      this.htmlAcum += '<div class="pasos-titulo">Integración por Fracciones Parciales</div>';
+
+      if (!denRaw.trim().includes(',')) {
+        const factStr = factores.map(f => f.pot > 1 ? `(${f.etiq})^${f.pot}` : f.etiq).join('·');
+        this.agregarPaso('Factorizar el denominador', 'Raíces racionales', 'p-fact',
+          `<div class="fm">${denRaw} = ${factStr}</div>`, null);
+      }
+
+      let numPoli = numCoefsRaw, cocienteStr = '';
+      if (numGrado >= denGrado) {
+        const { cociente, residuo } = dividirPoli(numPoli, denPoliCoefs);
+        const qStr = poliATexto(cociente), rStr = poliATexto(residuo);
+        numPoli = residuo; cocienteStr = qStr;
+        this.agregarPaso('División de polinomios (grado num ≥ grado den)', 'Cociente + residuo', 'p-div',
+          `<div class="fm">(${numRaw}) ÷ (${denFactStr})</div>`
+          + `<div class="sub" style="margin-top:4px">Cociente: <span style="color:var(--accent)">${qStr}</span></div>`
+          + `<div class="sub">Residuo: <span style="color:var(--accent)">${rStr}</span></div>`
+          + `<div class="fm" style="margin-top:4px">= ${qStr} + (${rStr}) / [${denFactStr}]</div>`, null);
+      }
+
+      const terminos = armarTerminos(factores);
+      const totalVars = terminos.reduce((s, t) => s + (t.esCuad ? 2 : 1), 0);
+      const todasEtiq = terminos.flatMap(t => t.etiquetas);
+      const descomp = terminos.map(t => `${t.numStr}/(${t.factorStr})`).join(' + ');
+
+      this.agregarPaso('Plantear la descomposición en fracciones parciales', 'Forma general', 'p-init',
+        `<div class="fm">∫ (${numRaw}) / [${denFactStr}] dx</div>`
+        + `<div class="sub" style="margin-top:5px">Descomposición:</div>`
+        + `<div class="fm">${descomp}</div>`, null);
+
+      const mapaPoli = terminos.map((_, i) => productoSin(factores, i, terminos));
+      const N = totalVars;
+      const mat = Array.from({ length: N }, () => { const r = Array.from({ length: N }, () => new Frac(0n)); r.push(new Frac(0n)); return r; });
+
+      let col = 0;
+      terminos.forEach((t, ti) => {
+        const poli = mapaPoli[ti], g = poli.length - 1;
+        if (!t.esCuad) {
+          for (let eq = 0; eq < N; eq++) {
+            const xpow = N - 1 - eq, idx = g - xpow;
+            const c = (idx >= 0 && idx < poli.length) ? poli[idx] : 0;
+            mat[eq][col] = mat[eq][col].suma(Frac.crear(c.toString()));
+          }
+          col++;
+        } else {
+          for (let eq = 0; eq < N; eq++) {
+            const xpow = N - 1 - eq;
+            const idxA = g - (xpow - 1);
+            const cA = (xpow >= 1 && idxA >= 0 && idxA < poli.length) ? poli[idxA] : 0;
+            mat[eq][col] = mat[eq][col].suma(Frac.crear(cA.toString()));
+            const idxB = g - xpow;
+            const cB = (idxB >= 0 && idxB < poli.length) ? poli[idxB] : 0;
+            mat[eq][col + 1] = mat[eq][col + 1].suma(Frac.crear(cB.toString()));
+          }
+          col += 2;
+        }
+      });
+
+      const rhs = numPoli, rhsG = rhs.length - 1;
+      for (let eq = 0; eq < N; eq++) {
+        const xpow = N - 1 - eq, idx = rhsG - xpow;
+        const c = (idx >= 0 && idx < rhs.length) ? rhs[idx] : 0;
+        mat[eq][N] = Frac.crear(c.toString());
+      }
+
+      const expInd = ['x⁰','x¹','x²','x³','x⁴','x⁵','x⁶','x⁷'];
+      let sistHTML = `<div class="sub" style="margin-bottom:6px">Igualando coeficientes (sistema ${N}×${N}):</div>`;
+      for (let eq = 0; eq < N; eq++) {
+        const xpow = N - 1 - eq;
+        const lhs = todasEtiq.map((l, j) => {
+          if (mat[eq][j].esZero()) return null;
+          const cf = mat[eq][j].texto();
+          return (cf === '1' ? '' : cf === '-1' ? '-' : `${cf}·`) + l;
+        }).filter(Boolean).join(' + ').replace(/\+ -/g, '- ') || '0';
+        sistHTML += `<div class="fm">${expInd[xpow]}: &nbsp; ${lhs} = ${mat[eq][N].texto()}</div>`;
+      }
+      this.agregarPaso(`Sistema de ${N} ecuaciones`, `[${todasEtiq.join(', ')}]`, 'p-init', sistHTML, null);
+      this.agregarPaso('Matriz aumentada', '[A | b]', 'p-init', null, { mat, N, encabezados: todasEtiq });
+
+      // Gauss-Jordan
+      for (let i = 0; i < N; i++) {
+        let maxFila = i;
+        for (let k = i + 1; k < N; k++) if (Math.abs(mat[k][i].valor()) > Math.abs(mat[maxFila][i].valor())) maxFila = k;
+        if (maxFila !== i) {
+          [mat[i], mat[maxFila]] = [mat[maxFila], mat[i]];
+          this.agregarPaso(`Intercambio fila ${i + 1} ↔ fila ${maxFila + 1}`, `R${i + 1}↔R${maxFila + 1}`, 'p-swap', null, { mat, N, encabezados: todasEtiq, filaP: i, colP: i });
+        }
+        if (mat[i][i].esZero()) throw new Error(`Pivote cero en columna ${i + 1}.`);
+        const piv = mat[i][i];
+        if (!piv.esUno()) {
+          for (let j = 0; j <= N; j++) mat[i][j] = mat[i][j].div(piv);
+          this.agregarPaso(`Normalizar fila ${i + 1}`, `R${i + 1} ÷ (${piv.texto()})`, 'p-piv', null, { mat, N, encabezados: todasEtiq, filaP: i, colP: i });
+        }
+        for (let k = 0; k < N; k++) {
+          if (k !== i && !mat[k][i].esZero()) {
+            const fac = mat[k][i];
+            for (let j = 0; j <= N; j++) mat[k][j] = mat[k][j].resta(fac.mult(mat[i][j]));
+            this.agregarPaso(`Eliminar en fila ${k + 1}`, `R${k + 1}−(${fac.texto()})·R${i + 1}`, 'p-elim', null, { mat, N, encabezados: todasEtiq });
+          }
+        }
+      }
+
+      const solucion = mat.map(row => row[N]);
+      const cuerpoCoefs = `<div class="coefs-fila">${todasEtiq.map((l, i) =>
+        `<div class="coef-item"><div class="coef-var">${l} =</div><div class="coef-val">${solucion[i].texto()}</div></div>`
+      ).join('')}</div>`;
+      this.agregarPaso('Coeficientes — solución del sistema', todasEtiq.map((l, i) => `${l}=${solucion[i].texto()}`).join('  '), 'p-coef', cuerpoCoefs, null);
+
+      const parteIntegradas = [];
+      let vi = 0;
+      terminos.forEach(t => {
+        if (!t.esCuad) { const r = integrarLineal(solucion[vi++], t.factorBase, t.potencia); if (r) parteIntegradas.push(r); }
+        else { const r = integrarCuadratico(solucion[vi++], solucion[vi++], t.factorBase); if (r) parteIntegradas.push(r); }
+      });
+
+      const cuerpoInt = terminos.map((t, ti) => {
+        let vi2 = terminos.slice(0, ti).reduce((s, tt) => s + (tt.esCuad ? 2 : 1), 0);
+        if (!t.esCuad) {
+          const coef = solucion[vi2]; if (coef.esZero()) return null;
+          const r = integrarLineal(coef, t.factorBase, t.potencia);
+          return `<div class="fm">∫ (${coef.texto()})/(${t.factorStr}) dx = ${r}</div>`;
+        } else {
+          const cA = solucion[vi2], cB = solucion[vi2 + 1];
+          if (cA.esZero() && cB.esZero()) return null;
+          const r = integrarCuadratico(cA, cB, t.factorBase);
+          return `<div class="fm">∫ (${cA.texto()}x+${cB.texto()})/(${t.factorStr}) dx = ${r}</div>`;
+        }
+      }).filter(Boolean).join('');
+
+
+      const resultadoIndef = (cocienteStr && cocienteStr !== '0' ? `[∫(${cocienteStr})dx] + ` : '')
+        + parteIntegradas.join(' + ').replace(/\+ -/g, '- ') + ' + C';
+
+      let extraDefinida = '';
+      if (this.modalidad === 'def') {
+        const limA = parseFloat(document.getElementById('lim-a').value);
+        const limB = parseFloat(document.getElementById('lim-b').value);
+        if (isNaN(limA) || isNaN(limB)) throw new Error('Ingresa límites numéricos válidos.');
+        let cocParte = 0;
+        if (cocienteStr && cocienteStr !== '0') {
+          try {
+            const h = (limB - limA) / 1000; let s = 0;
+            for (let i = 0; i <= 1000; i++) {
+              const xi = limA + i * h, yi = math.evaluate(cocienteStr, { x: xi });
+              s += (i === 0 || i === 1000) ? yi : (i % 2 === 0 ? 2 * yi : 4 * yi);
+            }
+            cocParte = (h / 3) * s;
+          } catch (e) { cocParte = 0; }
+        }
+        const Fb = evaluarAntiderivada(terminos, solucion, limB) + cocParte;
+        const Fa = evaluarAntiderivada(terminos, solucion, limA);
+        const resultado = Fb - Fa;
+        this.agregarPaso(`Evaluar F(${limB}) − F(${limA})`, `= ${resultado.toFixed(6)}`, 'p-coef',
+          `<div class="fm">F(${limB}) ≈ ${Fb.toFixed(6)}</div>`
+          + `<div class="fm">F(${limA}) ≈ ${Fa.toFixed(6)}</div>`
+          + `<div class="fm" style="margin-top:4px">Resultado = <strong>${resultado.toFixed(6)}</strong></div>`, null);
+        extraDefinida = `<div class="res-def">
+          <div class="res-def-etiq">Integral definida [${limA}, ${limB}]</div>
+          <div class="res-def-val">${resultado.toFixed(6)}</div>
+        </div>`;
+      }
+
+      const etiquetaRes = this.modalidad === 'indef'
+        ? `∫ (${numRaw}) / [${denFactStr}] dx =`
+        : `∫[a,b] (${numRaw}) / [${denFactStr}] dx =`;
+
+      this.htmlAcum += `<div class="res-box">
+        <div class="res-encabezado">
+          <div class="res-simbolo">∫</div>
+          <div class="res-etiq">${etiquetaRes}</div>
+        </div>
+        <div class="res-cuerpo">
+          <div class="res-val">${resultadoIndef}</div>
+          ${extraDefinida}
+        </div>
+      </div>`;
+
+      this.panelSalida.innerHTML = this.htmlAcum;
+      this.bitacora.unshift({ fraccion: `(${numRaw})/${denRaw}`, resultado: parteIntegradas.join('+').replace(/\+ -/g, '-') + '+C' });
+      this.refrescarHistorial();
+
+    } catch (e) {
+      this.panelSalida.innerHTML = `<div class="err-box">
+        <div class="err-titulo">Error</div>
+        <div class="err-cuerpo">${e.message}<br><br>
+        Ejemplos válidos:<br>
+        · <code>6x+5</code> / <code>x^2+5x+4</code><br>
+        · <code>x+4</code> / <code>(x+1)^2, x+2</code><br>
+        · <code>2x+1</code> / <code>x^2+1, x-1</code><br>
+        · <code>x^3+1</code> / <code>x^2-1</code></div>
+      </div>`;
+    }
+  }
+}
+
+const gestor = new GestorFracciones();
+</script>
+</body>
+</html>
